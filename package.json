@@ -1,1 +1,11 @@
-{ "type": "module", "private": true, "name": "cbz-compiler", "scripts": { "test": "node --test tests/core.test.mjs" } }
+{
+  "type": "module",
+  "private": true,
+  "name": "cbz-compiler",
+  "scripts": {
+    "test": "node --test --test-timeout=60000 tests/core.test.mjs"
+  },
+  "devDependencies": {
+    "libarchive.js": "2.0.2"
+  }
+}

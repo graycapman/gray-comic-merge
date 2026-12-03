@@ -447,3 +447,69 @@ test('export: very large projects are not rejected by planning', async () => {
   assert.ok(plan.warnings.some((w) => w.includes('very large')));
   assert.ok(!planExport(project, defaultExportOptions(project), { canStream: true }).warnings.some((w) => w.includes('very large')));
 });
+
+// ---- RAR / 7z / TAR (libarchive, WebAssembly) ----
+import { readFileSync, existsSync } from 'node:fs';
+import { openArchive, sniffFormat, setArchiveLoader } from '../js/archives.js';
+import { groupFiles, prepareImport, commitImport } from '../js/importer.js';
+
+let libarchive = null;
+try { libarchive = await import('libarchive.js/dist/libarchive-node.mjs'); setArchiveLoader(async () => libarchive.Archive); } catch { /* optional dev dependency */ }
+const skipLib = libarchive ? false : 'libarchive.js not installed (run npm install)';
+const fixture = (n) => new File([readFileSync(new URL(`./fixtures/${n}`, import.meta.url))], n);
+
+test('archives: format is detected from the bytes, not the extension', async () => {
+  assert.equal(await sniffFormat(fixture('rar3-subdirs.rar')), 'rar');
+  assert.equal(await sniffFormat(fixture('rar5-solid-qo.rar')), 'rar');
+  assert.equal(await sniffFormat(fixture('vol.cb7')), '7z');
+  assert.equal(await sniffFormat(fixture('vol.cbt')), 'tar');
+  assert.equal(await sniffFormat(await makeCbz('x.zip', ['a.jpg'])), 'zip');
+  assert.equal(await sniffFormat(new Blob(['hello'])), null);
+});
+
+for (const name of ['vol.cbt', 'vol.cb7']) {
+  test(`archives: ${name} imports as pages in chapter order, others skipped with a reason`, { skip: skipLib }, async () => {
+    const { raws } = groupFiles([{ path: name, file: fixture(name) }]);
+    const project = new Project();
+    const sources = await prepareImport(project, raws, []);
+    assert.equal(sources[0].error, null);
+    assert.deepEqual(sources[0].entries.map((e) => e.path).sort(), ['Ch 1/001.png', 'Ch 1/002.png', 'Ch 2/001.png']);
+    assert.ok(sources[0].skipped.some((s) => s.path === 'notes.txt'));
+    commitImport(project, sources, []);
+    assert.deepEqual(paths(project), ['Ch 1/001.png', 'Ch 1/002.png', 'Ch 2/001.png']);
+    const first = project.item(project.order[0]);
+    const got = Buffer.from(await (await first.read()).arrayBuffer());
+    assert.ok(got.equals(Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG\r\n\x1a\na1', 'latin1')])));
+    assert.equal(project.groups().length, 2);
+  });
+}
+
+test('archives: real RAR3 and RAR5 (solid) files list and extract correctly', { skip: skipLib }, async () => {
+  for (const n of ['rar3-subdirs.rar', 'rar5-solid-qo.rar']) {
+    const a = await openArchive(fixture(n));
+    assert.equal(a.format, 'rar');
+    assert.ok(a.entries.length > 0, n);
+    for (const e of a.entries) {
+      const blob = await a.read(e);
+      assert.equal(blob.size, e.size, `${n}: ${e.name}`);
+    }
+  }
+});
+
+test('archives: a .cbr that is really a zip still opens', async () => {
+  const zip = await makeCbz('fake.cbr', ['001.jpg', '002.jpg']);
+  const a = await openArchive(new File([zip], 'fake.cbr'));
+  assert.equal(a.format, 'zip');
+  assert.equal(a.entries.length, 2);
+});
+
+test('archives: unreadable and oversized files give clear errors', { skip: skipLib }, async () => {
+  const { raws } = groupFiles([{ path: 'broken.cbr', file: new File([new Uint8Array(200)], 'broken.cbr') }]);
+  const [s] = await prepareImport(new Project(), raws, []);
+  assert.match(s.error, /could not be read.*Not a recognised archive/);
+  const cut = readFileSync(new URL('./fixtures/rar5-solid-qo.rar', import.meta.url)).subarray(0, 300);
+  const [t] = await prepareImport(new Project(), groupFiles([{ path: 'cut.cbr', file: new File([cut], 'cut.cbr') }]).raws, []);
+  assert.ok(t.error || t.entries.length === 0, 'truncated RAR must not crash or hang');
+  const big = { size: 2 * 1024 ** 3, slice: (a, b) => new Blob([new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0])]).slice(a, b), name: 'big.cbr' };
+  await assert.rejects(() => openArchive(big), /over 1 GB/);
+});

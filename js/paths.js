@@ -8,8 +8,8 @@ export const PREVIEW_EXTS = new Set(['jpg', 'jpeg', 'jfif', 'png', 'gif', 'webp'
 const KNOWN_UNSUPPORTED_IMAGES = new Set([
   'svg', 'heic', 'heif', 'ico', 'psd', 'tga', 'xcf', 'raw', 'cr2', 'nef', 'dng', 'jp2', 'j2k', 'ai', 'eps',
 ]);
-export const ARCHIVE_EXTS = new Set(['cbz', 'zip']);
-const UNSUPPORTED_ARCHIVE_EXTS = new Set(['cbr', 'rar', '7z', 'cb7', 'cbt', 'tar', 'gz']);
+export const ARCHIVE_EXTS = new Set(['cbz', 'zip', 'cbr', 'rar', 'cb7', '7z', 'cbt', 'tar']);
+const UNSUPPORTED_ARCHIVE_EXTS = new Set(['gz', 'tgz', 'bz2', 'xz', 'lzma', 'cbx']);
 
 const MIME = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', gif: 'image/gif',
@@ -57,7 +57,7 @@ export function classifyEntry(path) {
   }
   if (ARCHIVE_EXTS.has(ext)) return { kind: 'archive', ext };
   if (UNSUPPORTED_ARCHIVE_EXTS.has(ext)) {
-    return { kind: 'skip', category: 'unsupported-archive', reason: `.${ext} archives are not supported; convert to CBZ first` };
+    return { kind: 'skip', category: 'unsupported-archive', reason: `.${ext} archives are not supported; convert to CBZ, CBR, CB7 or CBT first` };
   }
   return { kind: 'skip', category: 'not-image', reason: ext ? `not an image (.${ext})` : 'not an image' };
 }

@@ -22,6 +22,28 @@ const el = {
   moveToGroup: $('#move-to-group'), announcer: $('#announcer'),
 };
 
+// ---------------------------------------------------------------- theme
+const themeSelect = $('#theme-select');
+const themeColorMeta = $('meta[name="theme-color"]');
+const themeColors = { modern: '#0f1114', noir: '#0b0c0f' };
+
+function applyTheme(theme, persist = false) {
+  const selected = theme === 'noir' ? 'noir' : 'modern';
+  document.documentElement.dataset.theme = selected;
+  themeSelect.value = selected;
+  themeColorMeta?.setAttribute('content', themeColors[selected]);
+  if (persist) {
+    try {
+      localStorage.setItem('cbz-compiler-theme', selected);
+    } catch {
+      // The theme still works for this session when storage is unavailable.
+    }
+  }
+}
+
+themeSelect.addEventListener('change', () => applyTheme(themeSelect.value, true));
+applyTheme(document.documentElement.dataset.theme || 'modern');
+
 const announce = (text) => { el.announcer.textContent = ''; setTimeout(() => { el.announcer.textContent = text; }, 30); };
 
 const list = new PageList(el.list, project, {
@@ -238,7 +260,7 @@ function renderSources() {
     const guess = live.uncertain.length && !live.acknowledged;
     el.sources.append(h('div', { class: 'source' },
       h('div', { class: 'title' }, h('span', {}, guess ? h('span', { class: 'dot', title: 'Order is a guess' }) : null, s.label)),
-      h('div', { class: 'meta' }, `${{ cbz: 'CBZ', folder: 'Folder', images: 'Images' }[s.kind]} · ${plural(s.pageCount, 'page')} · ${s.presetName}`),
+      h('div', { class: 'meta' }, `${{ cbz: 'Archive', folder: 'Folder', images: 'Images' }[s.kind]} · ${plural(s.pageCount, 'page')} · ${s.presetName}`),
       h('div', { class: 'actions' },
         button('Structure…', { class: 'small', onclick: async () => { await showStructureDialog({ project, source: live, savedRules }); updateProjectUI(); } }),
         guess ? button('Order is OK', { class: 'small', title: live.uncertain.join(' '), onclick: () => { live.acknowledged = true; updateProjectUI(); } }) : null,

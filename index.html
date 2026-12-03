@@ -6,9 +6,16 @@
   <title>CBZ Compiler</title>
   <meta name="description" content="Merge, order and export comic pages and CBZ archives. Works offline in your browser.">
   <meta name="theme-color" content="#111316">
+  <script>
+    try {
+      const theme = localStorage.getItem('cbz-compiler-theme');
+      document.documentElement.dataset.theme = theme === 'noir' ? 'noir' : 'modern';
+    } catch { document.documentElement.dataset.theme = 'modern'; }
+  </script>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
   <div class="app" id="app" data-view="pages">
@@ -29,6 +36,15 @@
       </div>
       <span class="spacer"></span>
       <button class="btn primary" id="btn-export" type="button">Export…</button>
+      <div class="group theme-group">
+        <label class="theme-control" for="theme-select">
+          <span>Theme</span>
+          <select id="theme-select" class="small" aria-label="Color theme">
+            <option value="modern">Modern</option>
+            <option value="noir">Noir</option>
+          </select>
+        </label>
+      </div>
     </header>
 
     <main class="workspace">
@@ -87,7 +103,7 @@
   <div class="drop-overlay" id="drop-overlay" hidden><div>Drop to add pages</div></div>
   <div class="sr-only" id="announcer" aria-live="polite"></div>
 
-  <input type="file" id="input-files" hidden multiple accept=".cbz,.zip,image/*,.jxl,.avif,.webp,.tif,.tiff">
+  <input type="file" id="input-files" hidden multiple accept=".cbz,.zip,.cbr,.rar,.cb7,.7z,.cbt,.tar,image/*,.jxl,.avif,.webp,.tif,.tiff">
   <input type="file" id="input-folder" hidden webkitdirectory multiple>
 
   <noscript>CBZ Compiler needs JavaScript.</noscript>

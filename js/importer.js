@@ -1,7 +1,7 @@
 // Import engine: turns files, folders and archives into raw sources, then into
 // project sources via a structure rule. Nothing is dropped silently: every file
 // that is not imported is recorded in `skipped` with a reason.
-import { openZip } from './zip.js';
+import { openArchive } from './archives.js';
 import { classifyEntry, normalizeArchivePath, splitPath } from './paths.js';
 import { naturalCompare } from './natural.js';
 import { detect, applyRule, ruleFor, getPreset } from './structure.js';
@@ -76,7 +76,7 @@ export async function openRaw(raw) {
   const out = { kind: raw.kind, label: raw.label, entries: [], skipped: [], error: null };
   try {
     if (raw.kind === 'cbz') {
-      const zip = await openZip(raw.file);
+      const zip = await openArchive(raw.file);
       const keyPrefix = `${raw.file.name}|${raw.file.size}|${raw.file.lastModified}!`;
       for (const e of zip.entries) {
         if (e.isDir) continue;

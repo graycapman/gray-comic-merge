@@ -5,7 +5,7 @@ import { structureFor, commitImport } from '../importer.js';
 import { applyRule, ruleFor } from '../structure.js';
 
 const LEVEL_TEXT = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence: check the order' };
-const KIND_TEXT = { cbz: 'CBZ', folder: 'Folder', images: 'Images' };
+const KIND_TEXT = { cbz: 'Archive', folder: 'Folder', images: 'Images' };
 
 export function structureSelect(source, savedRules, onChange, suggestedId) {
   const opt = (id, name) => h('option', { value: id, selected: source.selection === id }, name + (id === suggestedId ? ' (suggested)' : ''));
@@ -115,7 +115,7 @@ export function showStructureDialog({ project, source, savedRules }) {
 
   function compute() {
     const { rule, universal } = ruleFor(state.selection, savedRules);
-    return applyRule(rule, entries, { sourceLabel: source.label.replace(/\.(cbz|zip)$/i, '') }, universal);
+    return applyRule(rule, entries, { sourceLabel: source.label.replace(/\.(cbz|zip|cbr|rar|cb7|7z|cbt|tar)$/i, '') }, universal);
   }
   function render() {
     const r = compute();
