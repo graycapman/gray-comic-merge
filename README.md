@@ -1,6 +1,6 @@
 ![CBZ Compiler](banner.png)
 # CBZ Compiler
-
+**English** | [فارسی](README.fa.md)
 Merge, order and export comic pages and CBZ archives. Runs entirely in the browser, offline, with no server, account or network requests. Pages are never uploaded; your original files are only read.
 
 ## Use it
