@@ -6,7 +6,7 @@
 
 ابزاری برای ادغام، مرتب‌سازی و خروجی گرفتن از صفحه‌های کمیک و مانگا و آرشیوهای CBZ. این برنامه کاملاً داخل مرورگر و آفلاین کار می‌کند، بدون سرور، بدون حساب کاربری و بدون ارسال هیچ داده‌ای به اینترنت. صفحه‌ها هرگز آپلود نمی‌شوند و فایل‌های اصلی فقط خوانده می‌شوند.
 
-[![Try it in your browser](https://img.shields.io/badge/Try%20it%20in%20your%20browser-46c2ae?style=for-the-badge)](https://graycapman.github.io/gray-comic-merge/)
+[![نسخه وب](https://img.shields.io/badge/Try%20it%20in%20your%20browser-46c2ae?style=for-the-badge)](https://graycapman.github.io/gray-comic-merge/)
 
 برنامه روی GitHub Pages منتشر شده است. GitHub فقط خود برنامه (HTML و JavaScript) را به مرورگر شما می‌رساند و تمام پردازش روی دستگاه خودتان انجام می‌شود. برنامه را می‌توان مثل یک اپ نصب کرد و بعد از اولین بارگذاری بدون اینترنت هم باز کرد.
 

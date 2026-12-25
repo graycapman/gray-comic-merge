@@ -1,4 +1,4 @@
-[English](README.md) | **فارسی**
+**English** | [فارسی](README.fa.md)
 
 ![CBZ Compiler](banner.png)
 # CBZ Compiler
